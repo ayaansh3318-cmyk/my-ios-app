@@ -31,11 +31,17 @@ jobs:
           git push
         fi
 
-    - name: Build Unsigned IPA
-      run: flutter build ipa --release --no-codesign
+    - name: Build Unsigned iOS App
+      run: flutter build ios --release --no-codesign
+
+    - name: Package into IPA
+      run: |
+        mkdir -p Payload
+        cp -r build/ios/iphoneos/Runner.app Payload/
+        zip -r my-ios-app.ipa Payload
 
     - name: Upload IPA
       uses: actions/upload-artifact@v4
       with:
         name: Unsigned-iOS-App
-        path: build/ios/ipa/*.ipa
+        path: my-ios-app.ipa
