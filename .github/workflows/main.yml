@@ -1,0 +1,41 @@
+name: Create and Build iOS App
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    permissions:
+      contents: write
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        channel: 'stable'
+
+    - name: Create Flutter App if missing
+      run: |
+        if [ ! -d "ios" ]; then
+          flutter create my_app
+          mv my_app/* my_app/.* . 2>/dev/null || true
+          rm -rf my_app
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          git add .
+          git commit -m "Generate Flutter iOS files"
+          git push
+        fi
+
+    - name: Build Unsigned IPA
+      run: flutter build ipa --release --no-codesign
+
+    - name: Upload IPA
+      uses: actions/upload-artifact@v4
+      with:
+        name: Unsigned-iOS-App
+        path: build/ios/ipa/*.ipa
